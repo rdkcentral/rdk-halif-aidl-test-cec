@@ -2,6 +2,7 @@
 
 ## Table of Contents
 - [Acronyms, Terms and Abbreviations](#acronyms-terms-and-abbreviations)
+- [Run with xts](#run-with-xts)
 - [Build the VTS](#build-the-vts)
 - [Run L1 L2 Tests Without Python](#run-l1-l2-test-without-python)
 - [Run Tests in Python Environment](#run-tests-in-python-environment)
@@ -23,6 +24,22 @@
 - `RAFT`   - Rapid Automation Framework for Testing
 - `YAML`   - YAML Ain't Markup Language
 - `AIDL`   - Android Interface Definition Language
+
+## Run with xts
+
+[test.xts](../../test.xts) wraps the steps in this document as [xts](https://github.com/rdkcentral/xts_core) commands, run from the repository root:
+
+```bash
+xts alias add ./test.xts --name halif-test-cec
+xts halif-test-cec build linux       # build the VTS
+xts halif-test-cec setup host        # install the Python packages
+xts halif-test-cec test list         # list the suites and tests
+xts halif-test-cec test core         # L1 and L2
+xts halif-test-cec test l3-send      # L3 SendMessage
+xts halif-test-cec test l3-receive   # L3 ReceiveMessage
+```
+
+[Update the configuration files](#update-configuration-files) before running a suite. Each suite exits with a non-zero code when a test fails.
 
 ## Build the VTS
 
@@ -231,7 +248,7 @@ For more details refer [Python Set up](https://github.com/rdkcentral/ut-raft/wik
 Once the environment is set up, execute the test cases with the following command:
 
 ```bash
-python vts_hdmicec_L1_L2_tests.py --config </PATH>/host/tests/configs/vts_rack_configuration.yaml --deviceConfig </PATH>/host/tests/configs/vts_device_configuration.yaml
+python vts_hdmicec_L1_L2_tests.py --config </PATH>/host/configs/vts_rack_configuration.yml --deviceConfig </PATH>/host/configs/vts_device_configuration.yml
 ```
 ##### Device Setup
 
@@ -272,7 +289,7 @@ For more details on controller configuration, refer [example_rack_config.yml](ht
 Once the environment is set up, execute the test cases with the following command:
 
 ```bash
-python <testcase>.py --config </PATH>/host/tests/configs/vts_rack_configuration.yaml --deviceConfig </PATH>/host/tests/configs/vts_device_configuration.yaml
+python <testcase>.py --config </PATH>/host/configs/vts_rack_configuration.yml --deviceConfig </PATH>/host/configs/vts_device_configuration.yml
 ```
 
 ### L3 Test Cases
