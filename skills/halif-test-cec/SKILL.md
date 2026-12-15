@@ -36,7 +36,7 @@ xts halif-test-cec test list      # every suite, then every test
 xts halif-test-cec build linux    # or: build arm, after sourcing the cross toolchain
 ```
 
-- Build on an x86-64 host: the AIDL tools use x86 `flex` and `bison`.
+- Build on an x86-64 host with CMake 3, such as Ubuntu 22.04. The AIDL tools use x86 `flex` and `bison`, and ut-core 5.1.0 does not configure with CMake 4.
 - The output is `build/bin/vts-HdmiCec.tar.gz`. The suites copy it to the device, so build first.
 - `RDK_HALIF_AIDL_VERSION` and `UT_CORE_VERSION` choose the versions built against.
 
