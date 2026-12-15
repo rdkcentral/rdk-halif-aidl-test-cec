@@ -1,0 +1,102 @@
+#** *****************************************************************************
+# *
+# * If not stated otherwise in this file or this component's LICENSE file the
+# * following copyright and licenses apply:
+# *
+# * Copyright 2026 RDK Management
+# *
+# * Licensed under the Apache License, Version 2.0 (the "License");
+# * you may not use this file except in compliance with the License.
+# * You may obtain a copy of the License at
+# *
+# * http://www.apache.org/licenses/LICENSE-2.0
+# *
+# * Unless required by applicable law or agreed to in writing, software
+# * distributed under the License is distributed on an "AS IS" BASIS,
+# * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# * See the License for the specific language governing permissions and
+# * limitations under the License.
+# *
+#* ******************************************************************************
+
+# Run from the repository root:
+#   xts alias add ./test.xts --name halif-test-cec
+#   xts halif-test-cec --help
+#
+# Example menus; add --help at any level to see the current one:
+#
+#   $ xts halif-test-cec --help
+#   Usage: xts halif-test-cec [-h] {build,setup,test} ...
+#
+#     build             Build the VTS binaries and build/bin/vts-HdmiCec.tar.gz
+#     setup             Prepare the host that drives the device
+#     test              HDMI-CEC VTS suites
+#
+#   $ xts halif-test-cec test --help
+#   Usage: xts halif-test-cec test [-h] {core,l3-send,l3-receive,scripts,list} ...
+#
+#     core              L1-L2: every HAL function and the module behaviour, on a
+#                       device with no CEC device connected
+#     l3-send           L3: the device sends CEC messages and a CEC controller
+#                       receives them
+#     l3-receive        L3: a CEC controller sends messages and the device reports
+#                       only those meant for it
+#     scripts           L1: the host scripts' exit codes, with no device and RAFT
+#                       stood in by fakes
+#     list              List every suite, then every test
+#
+# xts finds a command by its last word, so give every command a unique name.
+
+build:
+  description: Build the VTS binaries and build/bin/vts-HdmiCec.tar.gz
+  linux:
+    description: Build for a Linux target with the host compiler
+    command: ./build.sh Target=linux
+  arm:
+    description: Build for an Arm target; source the cross toolchain first
+    command: ./build.sh Target=arm
+  clean:
+    description: Remove the test objects
+    command: ./build.sh clean
+
+setup:
+  description: Prepare the host that drives the device
+  host:
+    description: Create host/python_venv and install python_raft and ut-raft
+    command: cd host && { [ -d python_venv ] || python3 -m venv python_venv; } && . python_venv/bin/activate && ./install.sh
+
+test:
+  description: HDMI-CEC VTS suites
+  core:
+    description: "L1-L2: every HAL function and the module behaviour, on a device with no CEC device connected"
+    level: L1-L2
+    covers: src/vts_hdmicec.cpp src/vts_hdmicec.h src/vts_hdmicec_helper_functions.* src/vts_hdmicec_init.* src/vts_hdmicec_parse_hfp.* test/main.cpp profiles/*.yaml src/vts_hdmicec_l1_tests.cpp src/vts_hdmicec_l2_tests.cpp host/tests/vts_hdmicec_L1_L2_tests.py host/tests/vts_hdmicec_testMenuConfiguration.yaml host/configs/*
+    serial: true
+    command: . host/python_venv/bin/activate && python host/tests/vts_hdmicec_L1_L2_tests.py --config host/configs/vts_rack_configuration.yml --deviceConfig host/configs/vts_device_configuration.yml $@
+    params: {passthrough: true}
+  l3-send:
+    description: "L3: the device sends CEC messages and a CEC controller receives them"
+    level: L3
+    covers: src/vts_hdmicec_l3_tests.cpp src/vts_hdmicec_parse_testconfig.* test_configuration/*.yaml host/tests/vts_hdmicec_L3_SendMessage.py
+    serial: true
+    command: . host/python_venv/bin/activate && python host/tests/vts_hdmicec_L3_SendMessage.py --config host/configs/vts_rack_configuration.yml --deviceConfig host/configs/vts_device_configuration.yml $@
+    params: {passthrough: true}
+  l3-receive:
+    description: "L3: a CEC controller sends messages and the device reports only those meant for it"
+    level: L3
+    covers: src/vts_hdmicec_l3_tests.cpp src/vts_hdmicec_parse_testconfig.* test_configuration/*.yaml host/tests/vts_hdmicec_L3_ReceiveMessage.py
+    serial: true
+    command: . host/python_venv/bin/activate && python host/tests/vts_hdmicec_L3_ReceiveMessage.py --config host/configs/vts_rack_configuration.yml --deviceConfig host/configs/vts_device_configuration.yml $@
+    params: {passthrough: true}
+  scripts:
+    description: "L1: the host scripts' exit codes, with no device and RAFT stood in by fakes"
+    level: L1
+    covers: host/tests/vts_hdmicec_helper.py
+    command: python3 -m unittest discover -s host/tests/unit -v $@
+    params: {passthrough: true}
+  list:
+    description: "List every suite, then every test"
+    command: |
+      grep -E '^  [a-z0-9-]+:$|^    (level|covers):' test.xts | sed -n '/^  core:/,$p'
+      sed -nE 's/^UT_ADD_TEST\((VTS_L[0-9]_HDMICEC), *([A-Za-z_]+)\).*/\1 \2/p' src/vts_hdmicec_l*_tests.cpp
+      sed -nE 's/^ +def (test_[a-z_]+).*/scripts \1/p' host/tests/unit/test_*.py

@@ -29,7 +29,7 @@ sys.path.append(os.path.join(dir_path, "../"))
 
 from raft.framework.plugins.ut_raft.configRead import ConfigRead
 from raft.framework.core.logModule import logModule
-from vts_hdmicec_helper import hdmiCecHelperClass
+from vts_hdmicec_helper import hdmiCecHelperClass, runTestAndGetExitCode
 
 HDMICEC_L1_TEST_SUITE_NAME = "VTS_L1_HDMICEC"
 HDMICEC_L2_TEST_SUITE_NAME = "VTS_L2_HDMICEC"
@@ -90,6 +90,8 @@ class  VTS_HDMICEC_L1_L2_Tests(hdmiCecHelperClass):
                 self.log.stepStart(f'Test Suit: {testsuite_name} Run all Tests cases')
                 # If 'all' test case mentioned in list, run all tests with 'r' option
                 result = self.runTest(testsuite)
+                if not result:
+                    finalresult = False
                 self.log.stepResult(result, f'Test Suit: {testsuite_name} Run all Tests cases')
             else:
                 for test_case in testsuite.get("test_cases"):
@@ -104,4 +106,4 @@ if __name__ == '__main__':
     summaryLogName = os.path.splitext(os.path.basename(__file__))[0] + "_summery"
     summaryLog = logModule(summaryLogName, level=logModule.INFO)
     test = VTS_HDMICEC_L1_L2_Tests(summaryLog)
-    test.run(False)
+    sys.exit(runTestAndGetExitCode(test))
