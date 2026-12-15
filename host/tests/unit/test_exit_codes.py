@@ -33,7 +33,8 @@ SCRIPTS = (
     "vts_hdmicec_L3_SendMessage.py",
     "vts_hdmicec_L3_ReceiveMessage.py",
 )
-RAFT_MODULES = (
+# Stood in by mocks, so the tests run on a host with nothing installed.
+MOCKED_MODULES = (
     "raft",
     "raft.framework",
     "raft.framework.core",
@@ -43,6 +44,7 @@ RAFT_MODULES = (
     "raft.framework.plugins.ut_raft.configRead",
     "raft.framework.plugins.ut_raft.utBaseUtils",
     "raft.framework.plugins.ut_raft.utSuiteNavigator",
+    "yaml",
 )
 
 
@@ -57,10 +59,10 @@ class ExitCodeTests(unittest.TestCase):
             def run(self, powerOff=True):
                 return result
 
-        raft = {name: mock.MagicMock() for name in RAFT_MODULES}
-        raft["raft.framework.plugins.ut_raft"].utHelperClass = object
+        mocked = {name: mock.MagicMock() for name in MOCKED_MODULES}
+        mocked["raft.framework.plugins.ut_raft"].utHelperClass = object
         codes = {}
-        with mock.patch.dict(sys.modules, raft), \
+        with mock.patch.dict(sys.modules, mocked), \
                 mock.patch.object(sys, "path", [TESTS_DIR] + sys.path):
             sys.modules.pop("vts_hdmicec_helper", None)
             import vts_hdmicec_helper
