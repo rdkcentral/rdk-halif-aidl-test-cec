@@ -21,7 +21,29 @@
 
 # Run from the repository root:
 #   xts alias add ./test.xts --name halif-test-cec
-#   xts halif-test-cec test list
+#   xts halif-test-cec --help
+#
+# Example menus; add --help at any level to see the current one:
+#
+#   $ xts halif-test-cec --help
+#   Usage: xts halif-test-cec [-h] {build,setup,test} ...
+#
+#     build             Build the VTS binaries and build/bin/vts-HdmiCec.tar.gz
+#     setup             Prepare the host that drives the device
+#     test              HDMI-CEC VTS suites
+#
+#   $ xts halif-test-cec test --help
+#   Usage: xts halif-test-cec test [-h] {core,l3-send,l3-receive,scripts,list} ...
+#
+#     core              L1-L2: every HAL function and the module behaviour, on a
+#                       device with no CEC device connected
+#     l3-send           L3: the device sends CEC messages and a CEC controller
+#                       receives them
+#     l3-receive        L3: a CEC controller sends messages and the device reports
+#                       only those meant for it
+#     scripts           L1: the host scripts' exit codes, with no device and RAFT
+#                       stood in by fakes
+#     list              List every suite, then every test
 #
 # xts finds a command by its last word, so give every command a unique name.
 
