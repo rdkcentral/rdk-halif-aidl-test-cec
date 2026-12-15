@@ -33,7 +33,7 @@ from raft.framework.core.logModule import logModule
 from raft.framework.plugins.ut_raft import utHelperClass
 from raft.framework.plugins.ut_raft.utSuiteNavigator import UTSuiteNavigatorClass
 from raft.framework.plugins.ut_raft.utBaseUtils import utBaseUtils
-from vts_hdmicec_helper import hdmiCecHelperClass
+from vts_hdmicec_helper import hdmiCecHelperClass, runTestAndGetExitCode
 
 HDMICEC_L3_TEST_SUITE_NAME = "VTS_L3_HDMICEC"
 
@@ -137,4 +137,4 @@ if __name__ == '__main__':
     summaryLogName = os.path.splitext(os.path.basename(__file__))[0] + "_summary"
     summaryLog = logModule(summaryLogName, level=logModule.INFO)
     test = VTS_HDMICEC_L3_SendMessage(summaryLog)
-    test.run(False)
+    sys.exit(runTestAndGetExitCode(test))

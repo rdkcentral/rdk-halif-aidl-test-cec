@@ -64,6 +64,22 @@ DEVICE_TYPE_ALIASES = {
     "NONE": "NONE",
 }
 
+def runTestAndGetExitCode(test) -> int:
+    """
+    Runs a test and converts its result to a process exit code.
+
+    run() returns True when testFunction() raises, so the failed step count is
+    checked as well as the returned result.
+
+    Args:
+        test (hdmiCecHelperClass): Test to run.
+
+    Returns:
+        int: 0 if every step passed, 1 otherwise.
+    """
+    passed = test.run(False)
+    return 0 if passed and test.summaryLog.totalStepsFailed == 0 else 1
+
 class hdmiCecHelperClass(utHelperClass):
 
     def __init__(self, testName:str, configureNetwork:bool, qcId:str, log:logModule=None, testMenuConfigFile:str=None, moduleName:str=None, artifactDirPath:str=None):
